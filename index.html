@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKMOD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f0f8ff;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #007BFF;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 32px;
+            letter-spacing: 1px;
+        }
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px;
+            padding-bottom: 20px;
+        }
+        .game-item {
+            background-color: white;
+            width: 90%;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #007BFF;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            transform: translateY(0);
+        }
+        .game-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,123,255,0.15);
+        }
+        .game-item img {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .game-item:hover img {
+            transform: scale(1.05);
+        }
+        .game-details {
+            flex: 1;
+            padding-left: 15px;
+        }
+        .game-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        .game-rating {
+            font-size: 16px;
+            color: #ffa500;
+            margin: 5px 0;
+        }
+        .game-desc {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.4;
+        }
+        .download-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            margin-left: 15px;
+        }
+        .download-button {
+            background-color: #007BFF;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            box-shadow: 0 3px 10px rgba(0,123,255,0.2);
+        }
+        .download-button:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+        .download-count {
+            color: #666;
+            font-size: 12px;
+            margin-top: 5px;
+            white-space: nowrap;
+        }
+        footer {
+            text-align: center;
+            padding: 15px 20px;
+            background-color: #007BFF;
+            color: white;
+            font-size: 12px;
+            width: 100%;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+            margin-top: 40px;
+        }
+        /* Popup Styles */
+        .popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            z-index: 1000;
+        }
+        .popup.active {
+            display: flex;
+            opacity: 1;
+        }
+        .popup-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            transform: scale(0.9);
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            opacity: 0;
+        }
+        .popup.active .popup-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+        .popup-game-title {
+            background: linear-gradient(90deg,
+                rgb(255, 0, 0) 0%,
+                rgb(0, 255, 0) 25%,
+                rgb(0, 0, 255) 50%,
+                rgb(255, 255, 0) 75%,
+                rgb(255, 0, 255) 100%
+            );
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: gradientFlow 3s linear infinite;
+            font-size: 24px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        @keyframes gradientFlow {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+        .verify-button {
+            margin: 25px auto 0;
+            padding: 12px 30px;
+            background-color: #007BFF;
+            border: none;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            transform: translateY(20px);
+            opacity: 0;
+        }
+        .verify-button.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .verify-button:hover {
+            background-color: #0056b3;
+            box-shadow: 0 5px 15px rgba(0,123,255,0.3);
+        }
+        /* Circle Progress Styles */
+        .circle-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 20px auto;
+        }
+        .circle-progress {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+        .circle-progress circle {
+            fill: none;
+            stroke-width: 4;
+            stroke-linecap: round;
+        }
+        .circle-progress-background {
+            stroke: #e6e6e6;
+        }
+        .circle-progress-bar {
+            stroke: #ffa500;
+            transition: stroke-dashoffset 0.3s ease-out;
+        }
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+        }
+        .featured-games {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .featured-games .game-item {
+            width: 45%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 20px 15px;
+        }
+        .featured-games .game-item img {
+            width: 90px;
+            height: 90px;
+            border-radius: 15px;
+            object-fit: cover;
+            margin-bottom: 15px;
+        }
+        .featured-games .game-item .game-details {
+            padding-left: 0;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+        .featured-games .game-item .download-info {
+            align-items: center;
+            margin-left: 0;
+            margin-top: 0;
+            width: 100%;
+        }
+        .all-games .game-item {
+            width: 95%;
+        }
+        
+        .featured-games .game-item img {
+            width: 120px;
+            height: 120px;
+            border-radius: 15px;
+            object-fit: cover;
+        }
+   
+        #darkModeToggle {
+            position: absolute;
+            top: 20px;
+            right: 15px;
+            background: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+        #darkModeToggle:hover {
+            background: #ddd;
+            transform: scale(1.1);
+        }
+        .dark-mode {
+            background-color: #121212;
+            color: #ffffff;
+        }
+        .dark-mode header {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+        }
+        .dark-mode #darkModeToggle,
+        .dark-mode #searchIcon {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        .dark-mode #darkModeToggle:hover,
+        .dark-mode #searchIcon:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .dark-mode #searchInput {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        .dark-mode #searchInput:focus {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .dark-mode .game-item {
+            background-color: #222;
+            border-color: #555;
+        }
+        .dark-mode .game-name,
+        .dark-mode .game-rating,
+        .dark-mode .game-desc,
+        .dark-mode .download-count {
+            color: #fff;
+        }
+        .dark-mode .download-button {
+            background-color: #444;
+        }
+        .dark-mode .download-button:hover {
+            background-color: #666;
+        }
+   
+        .search-container {
+            position: absolute;
+            top: 25px;
+            left: 10px;
+            display: flex;
+            align-items: center;
+        }
+        #searchInput {
+            width: 100px;
+            padding: 5px 8px;
+            font-size: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            outline: none;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+        #searchInput:focus {
+            width: 140px;
+            background: #f8f8f8;
+        }
+        .gradient-title {
+            background: linear-gradient(90deg,
+                #ff0000 0%,
+                #00ff00 25%,
+                #0000ff 50%,
+                #ffff00 75%,
+                #ff00ff 100%
+            );
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: gradientFlow 3s linear infinite;
+            font-size: 24px;
+            margin: 15px 0;
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+        .gradient-line {
+            width: 200px;
+            height: 3px;
+            margin: -5px auto 20px;
+            background: linear-gradient(90deg,
+                #ff0000 0%,
+                #00ff00 25%,
+                #0000ff 50%,
+                #ffff00 75%,
+                #ff00ff 100%
+            );
+            background-size: 200% auto;
+            animation: gradientFlow 3s linear infinite;
+            border-radius: 2px;
+        }
+        .dark-mode .popup-content {
+            background-color: #2d2d2d !important;
+            box-shadow: 0 0 15px rgba(255,255,255,0.1);
+        }
+        .dark-mode .popup-game-title {
+            text-shadow: 0 0 10px rgba(0,0,0,0.7);
+        }
+        .dark-mode .progress-text {
+            color: #fff !important;
+        }
+        .dark-mode .verify-button {
+            background-color: #444 !important;
+            color: #fff !important;
+        }
+        .dark-mode .verify-button:hover {
+            background-color: #666 !important;
+        }
+        .dark-mode .circle-progress-background {
+            stroke: #444 !important;
+        }
+        @media (max-width: 480px) {
+            .game-item {
+                padding: 12px !important;
+                margin: 6px 0 !important;
+            }
+            .game-item img {
+                width: 60px !important;
+                height: 60px !important;
+            }
+            .game-name {
+                font-size: 14px !important;
+            }
+            .game-desc {
+                font-size: 11px !important;
+            }
+            .download-button {
+                padding: 6px 15px !important;
+                font-size: 12px !important;
+            }
+        }
+        @media (max-width: 768px) {
+            .game-item {
+                width: 100%;
+            }
+            
+            .featured-games .game-item {
+                width: 48%;
+            }
+        }
+        @media (min-width: 1024px) {
+            .game-item {
+                width: 30%;
+            }
+        }
+        .dark-mode .game-item {
+            background-color: #333 !important;
+        }
+        .featured-games .game-item img {
+            width: 80px !important;
+            height: 80px !important;
+            border-radius: 15px !important;
+            object-fit: cover !important;
+            margin-bottom: 15px;
+        }
+        .search-container {
+            position: absolute;
+            top: 25px;
+            left: 10px;
+            display: flex;
+            align-items: center;
+        }
+        #searchIcon {
+            font-size: 20px;
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        #searchInput {
+            display: none;
+            width: 100px;
+            padding: 5px 8px;
+            font-size: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            outline: none;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+        #searchInput.show {
+            display: inline-block;
+            width: 140px;
+        }
+        #searchInput:focus {
+            background: #f8f8f8;
+            width: 180px;
+        }
+        #searchIcon.active {
+            border-radius: 5px;
+            padding-left: 10px;
+        }
+        .all-games .game-item img {
+            width: 70px !important;
+            height: 70px !important;
+            border-radius: 12px !important;
+            object-fit: cover !important;
+        }
+        .popup-content {
+            width: 80% !important;
+            max-width: 350px !important;
+            height: auto !important;
+            padding: 20px !important;
+            border-radius: 12px !important;
+        }
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 20px !important;
+            }
+            .game-item {
+                padding: 8px !important;
+                margin: 4px 0 !important;
+            }
+            .game-item img {
+                width: 50px !important;
+                height: 50px !important;
+            }
+            .game-name {
+                font-size: 13px !important;
+            }
+            .game-rating {
+                font-size: 11px !important;
+            }
+            .game-desc {
+                font-size: 10px !important;
+            }
+            .download-button {
+                padding: 6px 12px !important;
+                font-size: 11px !important;
+            }
+            .download-count {
+                font-size: 10px !important;
+            }
+            .popup-content {
+                max-width: 290px !important;
+                padding: 13px !important;
+            }
+            .verify-button {
+                font-size: 15px !important;
+                padding: 9px 18px !important;
+            }
+            .progress-text {
+                font-size: 14px !important;
+            }
+            .gradient-title {
+                font-size: 15px !important;
+            }
+            .featured-games .game-item {
+                width: 48% !important;
+                padding: 6px !important;
+            }
+            .featured-games .game-item img {
+                width: 75px !important;
+                height: 75px !important;
+            }
+        }
+        header h1 {
+            font-size: 28px !important;
+        }
+        .gradient-title {
+            font-size: 18px !important;
+        }
+        /* Content Locker Container */
+        #content-locker-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 3000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        #content-locker-container iframe {
+            width: 90%;
+            max-width: 600px;
+            height: 80vh;
+            border: none;
+            border-radius: 10px;
+        }
+        .close-locker {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 3001;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-controls">
+            <div class="search-container">
+                <button id="searchIcon">🔍</button>
+                <input type="text" id="searchInput" placeholder="Search games...">
+            </div>
+            <h1>SKMOD</h1>
+            <button id="darkModeToggle">🌙</button>
+        </div>
+    </header>
+    <div class="game-container">
+        <!-- قسم Featured Apps -->
+        <h2 class="gradient-title" style="text-align: center;">Featured Apps</h2>
+        <div class="gradient-line"></div>
+        <div class="featured-games">
+            <div class="game-item" data-locker-link="https://installchecker.com/cl/i/grqj63
+">
+               <img src="https://i.postimg.cc/HntBG82d/unnamed.png" alt="FR Legends ">
+                <div class="game-details">
+                    <div class="game-name">FR Legends Mod(CarsMod)</div>
+                    <div class="game-rating">★ 4.8</div>
+                    <div class="game-desc">FR Legends Mod(CarsMod)</div>
+            
+                </div>
+                <div class="download-info">
+                    <button class="download-button">Download</button>
+                    <div class="download-count">76,321 Downloads </div>
+                </div>
+            </div>
+            <div class="game-item" data-locker-link="https://installchecker.com/cl/i/1on1gx">
+                <img src="https://www2.0zz0.com/2025/05/17/13/716342475.png" alt="Rematch Game">
+                <div class="game-details">
+                    <div class="game-name">Rematch Mobile (Rematch, Mobile)</div>
+                    <div class="game-rating">★ 4.9</div>
+                    <div class="game-desc">Game(Leakes Rematch Mobile)</div>
+                </div>
+                <div class="download-info">
+                    <button class="download-button">Download</button>
+                    <div class="download-count">319,441 Downloads</div>
+                </div>
+            </div>
+        </div>
+        <!-- قسم All Apps -->
+        <h2 class="gradient-title" style="text-align: center;">All Apps</h2>
+        <div class="gradient-line"></div>
+        <div class="all-games">
+            <div class="game-item" data-locker-link="https://redirectapps.org/cl/i/r758p4">
+                <img src="https://i.postimg.cc/0Q9SPFq6/baseball-9-150x150.jpg" alt="Baseball 9">
+                <div class="game-details">
+                    <div class="game-name">Baseball 9 (MOD, Unlimited Money)</div>
+                    <div class="game-rating">★ 4.9</div>
+                    <div class="game-desc">Homerun, Max Coins, unlimited diamonds</div>
+                </div>
+                <div class="download-info">
+                    <button class="download-button">Download</button>
+                    <div class="download-count">1,234,567 Downloads</div>
+                </div>
+            </div>
+            <div class="game-item" data-locker-link="https://installchecker.com/cl/i/battlecats">
+                <img src="https://i.postimg.cc/cCWy7fJY/1733774842-the-battle-cats.png" alt="Battle Cats">
+                <div class="game-details">
+                    <div class="game-name">The Battle Cats (Unlimited Money, XP, Cat Food)</div>
+                    <div class="game-rating">★ 4.9</div>
+                    <div class="game-desc">Farm, raise animals, and build a farm empire!</div>
+                </div>
+                <div class="download-info">
+                    <button class="download-button">Download</button>
+                    <div class="download-count">1,234,567 Downloads</div>
+                </div>
+            </div>
+            <div class="game-item" data-locker-link="https://installchecker.com/cl/i/carxstreet">
+                <img src="https://an1.com/uploads/posts/2025-02/1738693140_carx-street.png" alt="CarX Street MOD Apk">
+                <div class="game-details">
+                    <div class="game-name">CarX Street (MOD, Unlimited Coins)</div>
+                    <div class="game-rating">★ 4.8</div>
+                    <div class="game-desc">MOD(Unlimited Coins)</div>
+                </div>
+                <div class="download-info">
+                    <button class="download-button">Download</button>
+                    <div class="download-count">412,345 Downloads</div>
+                </div>
+            </div>
+            <div class="game-item" data-locker-link="https://installchecker.com/cl/i/clashroyale">
+                <img src="https://i.postimg.cc/HsJ40Rfw/1685528571-clash-royale.jpg" alt="Clash Royale">
+                <div class="game-details">
+                    <div class="game-name">Clash Royale (MOD, Unlimited Resources)</div>
+                    <div class="game-rating">★ 4.9</div>
+                    <div class="game-desc">Build, explore, and survive in an open world</div>
+                </div>
+                <div class="download-info">
+                    <button class="download-button">Download</button>
+                    <div class="download-count">3,456,789 Downloads</div>
+                </div>
+            </div>
+            <div class="game-item" data-locker-link="https://installchecker.com/cl/i/roblox">
+                <img src="https://i.postimg.cc/GmGFVY39/1744910529-roblox.png" alt="Roblox">
+                <div class="game-details">
+                    <div class="game-name">Roblox (Mega Menu, Wallhack, 100x Speed)</div>
+                    <div class="game-rating">★ 4.6</div>
+                    <div class="game-desc">Explore a magical world with unique characters</div>
+                </div>
+                <div class="download-info">
+                    <button class="download-button">Download</button>
+                    <div class="download-count">567,890 Downloads</div>
+                </div>
+            </div>
+            <div class="game-item" data-locker-link="https://installchecker.com/cl/i/carparking">
+                <img src="https://i.postimg.cc/cHbtr41V/1719260830-car-parking-multiplayer-2-2.png" alt="Car Parking">
+                <div class="game-details">
+                    <div class="game-name">Car Parking Multiplayer 2 (MOD, Unlimited Money)</div>
+                    <div class="game-rating">★ 4.6</div>
+                    <div class="game-desc">Explore a magical world with unique characters</div>
+                </div>
+                <div class="download-info">
+                    <button class="download-button">Download</button>
+                    <div class="download-count">567,890 Downloads</div>
+                </div>
+            </div>
+            <div class="game-item" data-locker-link="https://installchecker.com/cl/i/bitlife">
+                <img src="https://i.postimg.cc/K4XKDqMf/Bit-Life-mod-apk4.webp" alt="BitLife">
+                <div class="game-details">
+                    <div class="game-name">BitLife MOD</div>
+                    <div class="game-rating">★ 4.6</div>
+                    <div class="game-desc">Explore a magical world with unique characters</div>
+                </div>
+                <div class="download-info">
+                    <button class="download-button">Download</button>
+                    <div class="download-count">567,890 Downloads</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <p>© 2025 SKMOD. All rights reserved.</p>
+    </footer>
+    
+    <!-- Content Locker Container -->
+    <div id="content-locker-container">
+        <button class="close-locker">×</button>
+        <iframe id="content-locker-iframe" src="" frameborder="0"></iframe>
+    </div>
+    
+    <script>
+        let currentPopup = null;
+        let currentLockerLink = null;
+        
+        function showPopup(gameName, imageUrl, lockerLink) {
+            if (currentPopup) {
+                document.body.removeChild(currentPopup);
+            }
+            
+            // Store the locker link for this game
+            currentLockerLink = lockerLink;
+            
+            const popup = document.createElement('div');
+            popup.className = 'popup';
+            popup.innerHTML = `
+                <div class="popup-content">
+                    <h2>Getting ready <span class="popup-game-title">${gameName}</span></h2>
+                    <img src="${imageUrl}" alt="${gameName}" 
+                         style="width: 100px; height: 100px; border-radius: 12px;">
+                    <div class="circle-container">
+                        <svg class="circle-progress" viewBox="0 0 100 100">
+                            <circle class="circle-progress-background" cx="50" cy="50" r="45"/>
+                            <circle class="circle-progress-bar" cx="50" cy="50" r="45"/>
+                        </svg>
+                        <div class="progress-text">0%</div>
+                    </div>
+                    <button class="verify-button">Download</button>
+                </div>
+            `;
+            document.body.appendChild(popup);
+            currentPopup = popup;
+            
+            setTimeout(() => popup.classList.add('active'), 10);
+            
+            const progressBar = popup.querySelector('.circle-progress-bar');
+            const progressText = popup.querySelector('.progress-text');
+            const verifyButton = popup.querySelector('.verify-button');
+            const circumference = 2 * Math.PI * 45;
+            
+            progressBar.style.strokeDasharray = circumference;
+            
+            const duration = 4000;
+            const startTime = Date.now();
+            let progress = 0;
+            
+            const updateProgress = () => {
+                const elapsed = Date.now() - startTime;
+                progress = Math.min(elapsed / duration * 100, 100);
+                
+                const hue = 30 + (120 - 30) * (progress / 100);
+                progressBar.style.stroke = `hsl(${hue}, 100%, 45%)`;
+                
+                const offset = circumference - (progress / 100 * circumference);
+                progressBar.style.strokeDashoffset = offset;
+                progressText.textContent = `${Math.floor(progress)}%`;
+                
+                if(progress < 100) {
+                    requestAnimationFrame(updateProgress);
+                } else {
+                    verifyButton.classList.add('visible');
+                }
+            };
+            
+            requestAnimationFrame(updateProgress);
+            verifyButton.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showContentLocker(popup);
+            });
+            popup.addEventListener('click', (e) => {
+                if(e.target === popup) {
+                    popup.classList.remove('active');
+                    setTimeout(() => {
+                        document.body.removeChild(popup);
+                        currentPopup = null;
+                    }, 300);
+                }
+            });
+        }
+        
+        function showContentLocker(popupElement) {
+            // Use the stored locker link for this specific game
+            const lockerLink = currentLockerLink || 'https://installchecker.com/cl/i/1on1gx';
+            
+            // Try to use the og_load function if available
+            if (typeof og_load === 'function') {
+                try {
+                    og_load();
+                    
+                    // Hide the popup after showing the content locker
+                    if (popupElement) {
+                        popupElement.classList.remove('active');
+                        setTimeout(() => {
+                            document.body.removeChild(popupElement);
+                            currentPopup = null;
+                        }, 300);
+                    }
+                    return;
+                } catch (error) {
+                    console.error('Error calling og_load:', error);
+                }
+            }
+            
+            // Fallback to iframe with the specific locker link
+            const container = document.getElementById('content-locker-container');
+            const iframe = document.getElementById('content-locker-iframe');
+            
+            // Set the iframe source to the specific locker link
+            iframe.src = lockerLink;
+            
+            // Show the container
+            container.style.display = 'flex';
+            
+            // Hide the popup
+            if (popupElement) {
+                popupElement.classList.remove('active');
+                setTimeout(() => {
+                    document.body.removeChild(popupElement);
+                    currentPopup = null;
+                }, 300);
+            }
+            
+            // Add event listener to close button
+            document.querySelector('.close-locker').addEventListener('click', function() {
+                container.style.display = 'none';
+                iframe.src = '';
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.game-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const gameName = this.querySelector('.game-name').textContent;
+                    const imageUrl = this.querySelector('img').src;
+                    const lockerLink = this.getAttribute('data-locker-link');
+                    showPopup(gameName, imageUrl, lockerLink);
+                });
+            });
+        });
+        
+        const toggleButton = document.getElementById("darkModeToggle");
+        toggleButton.addEventListener("click", () => {
+            document.body.classList.toggle("dark-mode");
+            const isDark = document.body.classList.contains("dark-mode");
+            toggleButton.textContent = isDark ? "☀️" : "🌙";
+        });
+        window.onload = () => {
+            const savedMode = document.body.classList.contains("dark-mode");
+            if (savedMode) {
+                toggleButton.textContent = "☀️";
+            }
+        };
+        
+        document.getElementById("searchInput").addEventListener("input", function() {
+            let filter = this.value.toLowerCase();
+            let games = document.querySelectorAll(".game-item");
+            games.forEach(game => {
+                let gameName = game.querySelector(".game-name").textContent.toLowerCase();
+                if (gameName.includes(filter)) {
+                    game.style.display = "flex";
+                } else {
+                    game.style.display = "none";
+                }
+            });
+        });
+        function adjustFooter() {
+            const footer = document.querySelector("footer");
+            const isKeyboardOpen = window.innerHeight < screen.height * 0.75;
+            if (isKeyboardOpen) {
+                footer.style.transform = "translateY(100%)";
+            } else {
+                footer.style.transform = "translateY(0)";
+            }
+        }
+        window.addEventListener("resize", adjustFooter);
+        
+        document.getElementById("searchIcon").addEventListener("click", function() {
+            const searchInput = document.getElementById("searchInput");
+            const searchIcon = document.getElementById("searchIcon");
+            searchInput.classList.toggle("show");
+            searchIcon.classList.toggle("active");
+            if (searchInput.classList.contains("show")) {
+                searchInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>
